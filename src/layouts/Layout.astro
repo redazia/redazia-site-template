@@ -1,7 +1,7 @@
 ---
 import { LANG_NAMES, LOCALES } from '../lib/i18n';
 import { MONO_FONT } from '../lib/themes';
-import { BASE, LANGS, asset, SITE, THEME, absolute, href, paths, privacyNote, sectionLabel, sectionUrl, t, tagline, type Lang } from '../lib/site';
+import { BASE, LANGS, MAIN, asset, SITE, THEME, absolute, href, paths, privacyNote, sectionLabel, sectionUrl, t, tagline, type Lang } from '../lib/site';
 import customCss from '../custom/custom.css?raw';
 
 // The site owner's own parts (src/custom/, never touched by template
@@ -31,7 +31,9 @@ const tag = tagline(lang);
 const fullTitle = title ? `${title} | ${SITE.name}` : tag ? `${SITE.name}: ${tag}` : SITE.name;
 const desc = description || tag;
 const canonical = absolute(Astro.url.pathname);
-const ogImage = image ? absolute(asset(image)!) : undefined;
+const ogImage = image ? absolute(asset(image)!) : SITE.image ? absolute(asset(SITE.image)!) : undefined;
+// The page for whoever's language is none of the site's: the main language's.
+const xDefault = lang === MAIN ? Astro.url.pathname : type === 'article' ? alternates[MAIN] : href(MAIN);
 const path = Astro.url.pathname;
 const home = href(lang);
 const c = THEME.colors;
@@ -58,8 +60,10 @@ const matomo = SITE.analytics?.matomo;
   <link rel="canonical" href={canonical}>
   {LANGS.length > 1 && LANGS.filter((l) => l === lang || type !== 'article' || alternates[l])
     .map((l) => <link rel="alternate" hreflang={l} href={absolute(l === lang ? Astro.url.pathname : other(l))}>)}
+  {LANGS.length > 1 && xDefault && <link rel="alternate" hreflang="x-default" href={absolute(xDefault)}>}
   <link rel="alternate" type="application/rss+xml" title={SITE.name} href={rss}>
-  <link rel="icon" href={`${BASE}/favicon.svg`} type="image/svg+xml">
+  <link rel="icon" href={asset(SITE.icon) || `${BASE}/favicon.svg`} type={(SITE.icon || '.svg').endsWith('.svg') ? 'image/svg+xml' : undefined}>
+  {SITE.touchIcon && <link rel="apple-touch-icon" href={asset(SITE.touchIcon)}>}
   <meta name="color-scheme" content={THEME.dark ? 'dark' : 'light'}>
   <meta name="theme-color" content={c.bg}>
   <meta name="generator" content="Redazia">
@@ -70,6 +74,8 @@ const matomo = SITE.analytics?.matomo;
   <meta property="og:url" content={canonical}>
   <meta property="og:locale" content={LOCALES[lang].replace('-', '_')}>
   {ogImage && <meta property="og:image" content={ogImage}>}
+  {ogImage && !image && <meta property="og:image:width" content="1200">}
+  {ogImage && !image && <meta property="og:image:height" content="630">}
   <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'}>
   {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld).replace(/</g, '\\u003c')} />}
   {matomo && <script is:inline set:html={`var _paq=window._paq=window._paq||[];_paq.push(['disableCookies']);_paq.push(['trackPageView']);_paq.push(['enableLinkTracking']);(function(){var u=${JSON.stringify(matomo.url.replace(/\/?$/, '/'))};_paq.push(['setTrackerUrl',u+'matomo.php']);_paq.push(['setSiteId',${JSON.stringify(String(matomo.siteId))}]);var d=document,g=d.createElement('script');g.async=true;g.src=u+'matomo.js';d.head.appendChild(g);})();`} />}

@@ -81,6 +81,25 @@ export default {
   // The time zone of the dates shown on the site.
   timezone: 'Europe/Rome',
 
+  // A news site (true): NewsArticle and NewsMediaOrganization for search
+  // engines and a sitemap for Google News. false for a magazine, a blog or
+  // a site that does not want to look like a newspaper: Article and
+  // Organization, no news sitemap.
+  news: true,
+  // What search engines show under the home's name, per language (140-160
+  // characters). Without it, the tagline.
+  // description: { it: '…', en: '…' },
+  // The logo search engines show: a square PNG, at least 112×112 (512×512
+  // is best), e.g. '/brand/logo-512.png'. Without it, favicon.svg.
+  // logo: '/brand/logo-512.png',
+  // The picture shared on social networks for pages without their own
+  // (the home, the sections): a PNG or JPEG of 1200×630.
+  // image: '/brand/og-default.png',
+  // The browser's icon (default /favicon.svg) and the one phones save on
+  // the home screen (a PNG of 180×180).
+  // icon: '/brand/favicon.svg',
+  // touchIcon: '/brand/apple-touch-icon.png',
+
   // The words in the addresses, per language. Leave out to use the defaults
   // (it: /articoli/ /rubriche/ /chi-siamo, en: /articles/ /sections/ /about…).
   // paths: { it: { article: 'notizie', section: 'rubriche', about: 'redazione' } },

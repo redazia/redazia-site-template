@@ -42,4 +42,10 @@ export interface SiteConfig {
   paths?: Partial<Record<Lang, Partial<Paths>>>;
   analytics?: { matomo?: { url: string; siteId: string } } | null;
   feedback?: string;
+  news?: boolean;
+  description?: Partial<Record<Lang, string>>;
+  logo?: string;
+  image?: string;
+  icon?: string;
+  touchIcon?: string;
 }
