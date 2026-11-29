@@ -1,4 +1,5 @@
 ---
+import { imageSize } from '../lib/images';
 import { THEME, articleUrl, asset, formatDate, langOf, sectionLabel, sectionOf, sectionUrl, type Article } from '../lib/site';
 
 interface Props { article: Article; size?: 'lead' | 'normal' | 'small' | 'row' | 'text'; eager?: boolean }
@@ -8,12 +9,14 @@ const section = sectionOf(article);
 const url = articleUrl(article);
 const img = asset(article.data.image);
 const showImage = img && size !== 'small' && size !== 'text';
+const dims = showImage ? imageSize(img) : undefined;
 const Tag = size === 'lead' ? 'h2' : 'h3';
 ---
 <article class={`card ${size}`} data-home={THEME.home}>
   {showImage && (
     <a href={url} class="pic" tabindex="-1" aria-hidden="true">
-      <img src={img} alt={article.data.image_alt || ''} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+      <img src={img} alt={article.data.image_alt || ''} width={dims?.width} height={dims?.height}
+           loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding="async" />
     </a>
   )}
   <div class="txt">

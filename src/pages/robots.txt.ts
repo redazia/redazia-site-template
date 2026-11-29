@@ -1,6 +1,7 @@
-import { BASE, absolute } from '../lib/site';
+import { BASE, NEWS, absolute } from '../lib/site';
 
 export function GET() {
-  return new Response(`User-agent: *\nAllow: /\n\nSitemap: ${absolute(`${BASE}/sitemap-index.xml`)}\nSitemap: ${absolute(`${BASE}/sitemap-news.xml`)}\n`,
+  const maps = [`${BASE}/sitemap-index.xml`, ...(NEWS ? [`${BASE}/sitemap-news.xml`] : [])];
+  return new Response(`User-agent: *\nAllow: /\n\n${maps.map((m) => `Sitemap: ${absolute(m)}\n`).join('')}`,
     { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 }

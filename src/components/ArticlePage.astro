@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Card from './Card.astro';
+import { imageSize } from '../lib/images';
 import { SITE, absolute, articleUrl, asset, formatDate, href, langOf, paths, sectionLabel, sectionOf, sectionUrl, t, type Article } from '../lib/site';
 
 // A site may add its own box after the article in src/custom/ArticleEnd.astro.
@@ -14,6 +15,7 @@ const s = t(lang);
 const { Content } = await render(article);
 const section = sectionOf(article);
 const img = asset(article.data.image);
+const dims = img ? imageSize(img) : undefined;
 const automatic = SITE.ai === 'automatic';
 const about = href(lang, paths(lang).about);
 ---
@@ -28,7 +30,8 @@ const about = href(lang, paths(lang).about);
       {' · '}<a class="ai-tag" href={about}>{automatic ? s.aiTag : s.aiTagAssisted}</a>
     </p>
   </header>
-  {img && <figure class="cover"><img src={img} alt={article.data.image_alt || ''} loading="eager" /></figure>}
+  {img && <figure class="cover"><img src={img} alt={article.data.image_alt || ''} width={dims?.width} height={dims?.height}
+                                             fetchpriority="high" decoding="async" /></figure>}
   <div class="body"><Content /></div>
   <aside class="ai-box">
     <strong>{s.aiBoxTitle}</strong>

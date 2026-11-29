@@ -8,7 +8,7 @@ import ArticlePage from '../components/ArticlePage.astro';
 import About from '../components/About.astro';
 import Numbers from '../components/Numbers.astro';
 import {
-  BASE, LANGS, MAIN, SITE, absolute, alternates, articleUrl, articles, asset, href, paths, sectionLabel, sectionOf, sectionSlug, slugOf,
+  BASE, LANGS, MAIN, NEWS, SITE, absolute, logoUrl, alternates, articleUrl, articles, asset, href, paths, sectionLabel, sectionOf, sectionSlug, slugOf,
   sectionIntro, t, tagline, type Article, type Lang, type Section,
 } from '../lib/site';
 
@@ -64,7 +64,7 @@ if (page.kind === 'article') {
   const section = sectionOf(page.article);
   jsonld = {
     '@context': 'https://schema.org',
-    '@type': 'NewsArticle',
+    '@type': NEWS ? 'NewsArticle' : 'Article',
     headline: a.title,
     description: a.description,
     datePublished: a.date.toISOString(),
@@ -74,11 +74,14 @@ if (page.kind === 'article') {
     mainEntityOfPage: absolute(articleUrl(page.article)),
     image: a.image ? [absolute(asset(a.image)!)] : undefined,
     articleSection: section ? sectionLabel(section, lang) : undefined,
-    keywords: a.keywords?.join(', '),
+    // One generic word says nothing: only a real list of keywords.
+    keywords: (a.keywords?.length || 0) > 1 ? a.keywords!.join(', ') : undefined,
     author: SITE.ai === 'automatic'
       ? { '@type': 'Organization', name: `${SITE.name} AI newsroom`, url: absolute(href(lang, paths(lang).about)) }
       : { '@type': 'Organization', name: a.author || SITE.name, url: absolute(href(lang)) },
-    publisher: { '@type': 'Organization', name: SITE.publisher.name || SITE.name, url: SITE.publisher.url || SITE.url },
+    // The site itself, described once on the home (with its logo and its
+    // owner as parentOrganization).
+    publisher: { '@id': `${absolute(href(MAIN))}#publisher` },
     isPartOf: { '@id': `${absolute(href(lang))}#website` },
   };
   // A recipe: the same page is also a schema.org Recipe, with the
@@ -110,12 +113,12 @@ if (page.kind === 'article') {
 } else {
   // The site, who publishes it and its latest articles: what search engines
   // and AI assistants read to know the site and its news.
-  description = tagline(lang) || undefined;
+  description = SITE.description?.[lang] || tagline(lang) || undefined;
   jsonld = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'WebSite', '@id': `${absolute(href(lang))}#website`, name: SITE.name, url: absolute(href(lang)),
       description, inLanguage: lang, publisher: { '@id': `${absolute(href(MAIN))}#publisher` } },
-    { '@type': 'NewsMediaOrganization', '@id': `${absolute(href(MAIN))}#publisher`, name: SITE.name,
-      url: absolute(href(MAIN)), logo: absolute(`${BASE}/favicon.svg`),
+    { '@type': NEWS ? 'NewsMediaOrganization' : 'Organization', '@id': `${absolute(href(MAIN))}#publisher`, name: SITE.name,
+      url: absolute(href(MAIN)), logo: logoUrl(),
       publishingPrinciples: absolute(href(lang, paths(lang).about)),
       parentOrganization: SITE.publisher.name
         ? { '@type': 'Organization', name: SITE.publisher.name, url: SITE.publisher.url || undefined } : undefined },

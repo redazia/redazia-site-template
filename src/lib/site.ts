@@ -35,11 +35,24 @@ export function paths(lang: Lang): Paths {
   return { ...DEFAULT_PATHS[lang], ...(SITE.paths?.[lang] || {}) };
 }
 
-/** An address inside the site, with the base folder and the language. */
+/** An address inside the site, with the base folder and the language. A
+ * page always ends with "/", as the built site serves it (canonical, links,
+ * sitemap, JSON-LD and hreflang must all agree); a file (rss.xml) does not. */
 export function href(lang: Lang, ...parts: string[]): string {
   const prefix = lang === MAIN ? '' : `/${lang}`;
   const rest = parts.filter(Boolean).join('/');
-  return `${BASE}${prefix}/${rest}`;
+  const file = /\.[a-z0-9]+$/i.test(rest);
+  return `${BASE}${prefix}/${rest}${rest && !file ? '/' : ''}`;
+}
+
+/** A news site: schema.org NewsArticle and NewsMediaOrganization, and the
+ * sitemap Google News reads. Off (news: false) the site is a magazine or a
+ * blog: Article and Organization, no news sitemap. */
+export const NEWS = SITE.news !== false;
+
+/** The site's logo for search engines: a square PNG when site.config names one. */
+export function logoUrl(): string {
+  return absolute(asset(SITE.logo) || `${BASE}/favicon.svg`);
 }
 
 export function absolute(path: string): string {

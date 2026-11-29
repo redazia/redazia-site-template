@@ -1,9 +1,14 @@
-import { LANGS, SITE, absolute, articleUrl, articles } from '../lib/site';
+import { LANGS, NEWS, SITE, absolute, articleUrl, articles } from '../lib/site';
 
 // The sitemap Google News reads: only the articles of the last two days, each
 // with its publication, language, date and title. It is rebuilt with the site,
-// so it follows every new article.
+// so it follows every new article. Only on a news site (news in
+// site.config.mjs): otherwise /sitemap-news.xml does not exist.
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+export function getStaticPaths() {
+  return NEWS ? [{ params: { kind: 'news' } }] : [];
+}
 
 export async function GET() {
   const since = Date.now() - 2 * 24 * 3600 * 1000;
